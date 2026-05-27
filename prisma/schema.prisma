@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ItemCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+  WELL_USED
+}
+
+enum ListingStatus {
+  AVAILABLE
+  RESERVED
+  TRADED
+  REMOVED
+}
+
+enum OfferStatus {
+  PENDING
+  COUNTERED
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum NotificationType {
+  TRADE_OFFER
+  COUNTER_OFFER
+  TRADE_ACCEPTED
+  NEW_MESSAGE
+  LISTING_LIKED
+  SYSTEM
+}
+
+model User {
+  id                String         @id @default(cuid())
+  email             String         @unique
+  displayName       String
+  avatarUrl         String?
+  bio               String?
+  city              String?
+  isVerified        Boolean        @default(false)
+  trustedTrader     Int            @default(50)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  listings          Listing[]
+  offersSent        Offer[]        @relation("OfferFromUser")
+  offersReceived    Offer[]        @relation("OfferToUser")
+  reviewsGiven      Review[]       @relation("ReviewFromUser")
+  reviewsReceived   Review[]       @relation("ReviewToUser")
+  notifications     Notification[]
+  messagesSent      ChatMessage[]  @relation("ChatMessageSender")
+  readReceipts      MessageReadReceipt[]
+}
+
+model Listing {
+  id              String        @id @default(cuid())
+  ownerId         String
+  owner           User          @relation(fields: [ownerId], references: [id])
+  title           String
+  description     String
+  category        String
+  condition       ItemCondition
+  tags            String[]
+  images          String[]
+  location        String
+  status          ListingStatus  @default(AVAILABLE)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  wantedTags      String[]
+  tradeValue      Int
+  offerItems      OfferItem[]
+  targetOffers    Offer[]
+}
+
+model Offer {
+  id              String        @id @default(cuid())
+  fromUserId      String
+  toUserId        String
+  fromUser        User          @relation("OfferFromUser", fields: [fromUserId], references: [id])
+  toUser          User          @relation("OfferToUser", fields: [toUserId], references: [id])
+  targetListingId String
+  targetListing   Listing       @relation(fields: [targetListingId], references: [id])
+  status          OfferStatus   @default(PENDING)
+  message         String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  items           OfferItem[]
+  chatMessages    ChatMessage[]
+}
+
+model OfferItem {
+  id              String        @id @default(cuid())
+  offerId         String
+  offer           Offer         @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  listingId       String
+  listing         Listing       @relation(fields: [listingId], references: [id])
+}
+
+model Review {
+  id              String        @id @default(cuid())
+  fromUserId      String
+  toUserId        String
+  fromUser        User          @relation("ReviewFromUser", fields: [fromUserId], references: [id])
+  toUser          User          @relation("ReviewToUser", fields: [toUserId], references: [id])
+  rating          Int
+  comment         String
+  createdAt       DateTime      @default(now())
+}
+
+model Notification {
+  id              String           @id @default(cuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id])
+  type            NotificationType
+  title           String
+  body            String
+  isRead          Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+}
+
+model ChatMessage {
+  id          String               @id @default(cuid())
+  tradeId     String
+  trade       Offer                @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  senderId    String
+  sender      User                 @relation("ChatMessageSender", fields: [senderId], references: [id])
+  body        String
+  imageUrl    String?
+  createdAt   DateTime             @default(now())
+  readBy      MessageReadReceipt[]
+
+  @@index([tradeId, createdAt])
+}
+
+model MessageReadReceipt {
+  id          String      @id @default(cuid())
+  messageId   String
+  message     ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  readerId    String
+  reader      User        @relation(fields: [readerId], references: [id])
+  readAt      DateTime    @default(now())
+
+  @@unique([messageId, readerId])
+  @@index([readerId, readAt])
+}

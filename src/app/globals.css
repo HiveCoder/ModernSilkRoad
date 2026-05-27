@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --surface: 34 45% 96%;
+  --surface-soft: 36 34% 90%;
+  --foreground: 22 32% 17%;
+}
+
+body {
+  font-family: var(--font-jakarta), "Segoe UI", sans-serif;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(1000px 460px at 0% -15%, rgba(183, 116, 48, 0.16), transparent 70%),
+    radial-gradient(900px 520px at 100% -18%, rgba(116, 63, 35, 0.12), transparent 72%),
+    linear-gradient(180deg, rgba(250, 243, 229, 0.8) 0%, rgba(247, 240, 225, 0.2) 100%),
+    hsl(var(--surface));
+  color: hsl(var(--foreground));
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(255, 246, 229, 0.82), rgba(245, 230, 201, 0.76)),
+    url("https://source.unsplash.com/2100x1400/?roman,ruins,colosseum"),
+    url("https://source.unsplash.com/1800x1200/?ancient,rome,temple,ruins"),
+    url("https://source.unsplash.com/1800x1200/?silk-road,caravan,desert,ruins");
+  background-size: cover, 62% auto, 54% auto, 50% auto;
+  background-position: center center, left bottom, right 10%, center top;
+  background-repeat: no-repeat;
+  opacity: 0.54;
+  filter: sepia(0.34) saturate(0.92) contrast(1.04);
+}
+
+.glass {
+  background: rgba(255, 250, 241, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+::selection {
+  background: rgba(200, 122, 43, 0.25);
+}
+
+.silk-pattern {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 216, 145, 0.18) 0%, transparent 35%),
+    radial-gradient(circle at 80% 30%, rgba(158, 82, 37, 0.15) 0%, transparent 38%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(111, 59, 26, 0.08),
+      rgba(111, 59, 26, 0.08) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    linear-gradient(180deg, rgba(90, 50, 24, 0.95), rgba(70, 39, 18, 0.95));
+}
